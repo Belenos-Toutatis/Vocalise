@@ -55,6 +55,9 @@ def main():
     ap.add_argument("--appareil", default="auto", choices=["auto", "cpu", "cuda"])
     a = ap.parse_args()
 
+    # Les demandes arrivent en UTF-8 ; sous Windows, Python lirait l'entrée en cp1252 (« Ã©tÃ© »).
+    sys.stdin.reconfigure(encoding="utf-8")
+
     # Sortie standard réservée au protocole : tout le reste (bibliothèques, avertissements) va sur
     # la sortie d'erreur, y compris ce qu'écrit du code natif sur le descripteur 1.
     proto = os.fdopen(os.dup(1), "w", encoding="utf-8", buffering=1)

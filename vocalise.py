@@ -573,6 +573,15 @@ def generer_qwen(morceaux, voix, langue, dossier):
         except Exception:
             p.kill()
 
+def lire_entree():
+    """Texte reçu par un tube : UTF-8 (avec ou sans BOM), sinon l'encodage de Windows (cp1252,
+    que Python peut prendre d'office même pour de l'UTF-8)."""
+    brut = sys.stdin.buffer.read()
+    try:
+        return brut.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return brut.decode("mbcs" if WINDOWS else "utf-8", errors="replace")
+
 def main():
     ap = argparse.ArgumentParser(description="Vocalise : synthèse vocale avec ma voix (AllTalk/XTTS ou Qwen3-TTS)")
     ap.add_argument("texte", nargs="?", help="texte à dire")
@@ -601,7 +610,7 @@ def main():
     elif a.texte:
         texte = a.texte
     else:
-        texte = sys.stdin.read()
+        texte = lire_entree()
     texte = re.sub(r"\s+", " ", texte).strip()
     if not texte:
         sys.exit("texte vide")
